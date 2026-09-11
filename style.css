@@ -49,6 +49,16 @@ form button {
     font-weight: bold;
 }
 
+/*remove section*/
+
+.remove-city {
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
 /* WEATHER SECTION */
 
 .weather-section {

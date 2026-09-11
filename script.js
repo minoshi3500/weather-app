@@ -82,17 +82,25 @@ form.addEventListener('submit', function(event) {
                     ${Math.round(data.main.temp)}°C
                 </div>
 
-                <p>Feels like: ${Math.round(data.main.feels_like)}°C</p>
-
-                <p>Wind: ${data.wind.speed} m/s</p>
-                
                 <p>${data.weather[0].description}</p>
+
+                <p>Feels like: ${Math.round(data.main.feels_like)}°C</p>
                 
                 <p>Humidity: ${data.main.humidity}%</p>
+
+                <p>Wind: ${data.wind.speed} m/s</p>
+
+                <button class="remove-city">Remove</button>
             `;
 
             list.appendChild(li);
-    
+
+            const removeButton = li.querySelector('.remove-city');
+
+            removeButton.addEventListener('click', function() {
+                li.remove();
+            });
+
         })
 
         .catch(error => {
