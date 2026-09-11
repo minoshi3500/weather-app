@@ -1,0 +1,108 @@
+const form = document.querySelector('form');
+const input = document.querySelector('input');
+const list = document.querySelector('.cities');
+const msg = document.querySelector('.msg');
+
+const apiKey = "0e4f7597d2ba96adcd49d87b5816a1bd";
+
+form.addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    const city = input.value.trim();
+
+    if (city === ""){
+        msg.textContent = "Please enter a city.";
+        return;
+    }
+
+    const url =  "https://api.openweathermap.org/data/2.5/weather?q=" 
+          + encodeURIComponent(city) 
+          + "&appid=" 
+          + apiKey 
+          + "&units=metric";
+
+
+    console.log("City: " ,city);
+    console.log("URL: " ,url);
+
+    msg.textContent = "Loading...";
+
+
+    fetch(url)
+        .then(async response => {
+
+            console.log("STATUS: ", response.status);
+
+            const data = await response.json();
+
+            console.log("API RESPONSE: ", data);
+
+            if (!response.ok) {
+                throw new Error(data.message);
+            }
+
+            return data;
+        })
+
+        .then(data => {
+
+            msg.textContent = "";
+            input.value = "";
+
+            const existingCities = document.querySelectorAll('.city');
+
+            for (const existingCity of existingCities) {
+                if (existingCity.dataset.city.toLowerCase() === data.name.toLowerCase()) {
+                    msg.textContent = "City already added.";
+                    return;
+                }
+            }
+
+            console.log(data);
+
+            const li = document.createElement('li');
+
+            li.classList.add('city');
+
+            li.dataset.city = data.name;
+
+            const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+            
+            li.innerHTML = `
+                <h2>${data.name}</h2>
+                
+                <img
+                    class="weather-icon"
+                    src="${icon}"
+                    alt="${data.weather[0].description}"
+                >
+                
+                <div class="temperature">
+                    ${Math.round(data.main.temp)}°C
+                </div>
+
+                <p>Feels like: ${Math.round(data.main.feels_like)}°C</p>
+
+                <p>Wind: ${data.wind.speed} m/s</p>
+                
+                <p>${data.weather[0].description}</p>
+                
+                <p>Humidity: ${data.main.humidity}%</p>
+            `;
+
+            list.appendChild(li);
+    
+        })
+
+        .catch(error => {
+            console.error(error);
+
+            msg.textContent = error.message;
+        });
+
+
+
+   
+    
+    });
