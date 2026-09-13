@@ -5,6 +5,7 @@ const msg = document.querySelector('.msg');
 
 const apiKey = "0e4f7597d2ba96adcd49d87b5816a1bd";
 
+
 form.addEventListener('submit', function(event) {
 
     event.preventDefault();
@@ -69,6 +70,27 @@ form.addEventListener('submit', function(event) {
 
             const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
             
+            const sunrise = new Date(data.sys.sunrise * 1000);
+            const sunset = new Date(data.sys.sunset * 1000);
+
+            const sunriseTime = sunrise.toLocaleTimeString([], { 
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+            
+            const sunsetTime = sunset.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+
+            function getWindDirection(degrees) {
+                const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+                const index = Math.round(degrees / 45) % 8;
+                return directions[index];
+            }
+
+            const windDirection = getWindDirection(data.wind.deg);
+
             li.innerHTML = `
                 <h2>${data.name}</h2>
                 
@@ -88,7 +110,16 @@ form.addEventListener('submit', function(event) {
                 
                 <p>Humidity: ${data.main.humidity}%</p>
 
-                <p>Wind: ${data.wind.speed} m/s</p>
+                <p>Wind: ${data.wind.speed} m/s ${windDirection}</p>
+
+                <p>Sunrise: ${sunriseTime}</p>
+                <p>Sunset: ${sunsetTime}</p>
+
+                <p>
+                    ↓ ${Math.round(data.main.temp_min)}°C
+                    ↑ ${Math.round(data.main.temp_max)}°C
+                </p>
+
 
                 <button class="remove-city">Remove</button>
             `;
