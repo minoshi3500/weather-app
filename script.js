@@ -3,7 +3,55 @@ const input = document.querySelector('input');
 const list = document.querySelector('.cities');
 const msg = document.querySelector('.msg');
 
+const locationName = document.querySelector('#location-name');
+const locationWeather = document.querySelector('#location-weather');
+
 const apiKey = "0e4f7597d2ba96adcd49d87b5816a1bd";
+
+navigator.geolocation.getCurrentPosition(
+    function(position) {
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        console.log("Latitude: ", latitude);
+        console.log("Longitude: ", longitude);
+
+        const url = 
+            "https://api.openweathermap.org/data/2.5/weather?lat="
+            + latitude
+            + "&lon="
+            + longitude
+            + "&appid="
+            + apiKey
+            + "&units=metric";
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("LOCATION WEHATHER:", data);
+
+                locationName.textContent = data.name;
+
+                locationWeather.innerHTML = `
+                    <h3>${Math.round(data.main.temp)}°C</h3>
+                    <p>${data.weather[0].description}</p>
+                `;
+            })
+            .catch(error => {
+
+                console.error(error);
+                locationName.textContent = "Unable to get weather.";
+
+            });
+
+    },
+    function(error) {
+        console.error(error);
+        locationName.textContent = "Unable to retrieve your location.";
+    }
+);
 
 
 form.addEventListener('submit', function(event) {
