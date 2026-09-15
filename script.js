@@ -6,6 +6,8 @@ const msg = document.querySelector('.msg');
 const locationName = document.querySelector('#location-name');
 const locationWeather = document.querySelector('#location-weather');
 
+const forecastContainer = document.querySelector('#forecast-container');
+
 const apiKey = "0e4f7597d2ba96adcd49d87b5816a1bd";
 
 navigator.geolocation.getCurrentPosition(
@@ -46,12 +48,120 @@ navigator.geolocation.getCurrentPosition(
 
             });
 
-    },
-    function(error) {
+        const forecastUrl =
+            "https://api.openweathermap.org/data/2.5/forecast?lat="
+            + latitude
+            + "&lon="
+            + longitude
+            + "&appid="
+            + apiKey
+            + "&units=metric";
+
+        fetch(forecastUrl)
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("FORECAST DATA:", data);
+
+                const forecast = data.list;
+
+                const dailyForecastData = {};
+
+                forecast.forEach(item => {
+
+                    const date = new Date(item.dt * 1000);
+                    const day = date.toLocaleDateString();
+
+                    const temperature = Math.round(item.main.temp);
+
+                    if (!dailyForecastData[day]) {
+                        dailyForecastData[day] = {
+                            temperatures: [],
+                            weather: item.weather[0]
+                        };
+                    }
+
+                    dailyForecastData[day].temperatures.push(temperature);
+
+                });
+
+                console.log("DAILY TEMPERATURES:", dailyForecastData);
+
+            
+
+            const dailyForecast = [];
+            for (const day in dailyForecastData) {
+
+                const temperatures = dailyForecastData[day].temperatures;
+                const weather = dailyForecastData[day].weather;
+
+                const total = temperatures.reduce((sum, temp) => sum + temp, 0);
+
+                const average = total / temperatures.length;
+
+                const high = Math.max(...temperatures);
+                const low = Math.min(...temperatures);
+
+                    dailyForecast.push({
+                        day: day,
+                        temperature: Math.round(average),
+                        high: Math.round(high),
+                        low: Math.round(low),
+                        description: weather.description,
+                        icon: weather.icon
+                    });
+                }
+
+                console.log("DAILY FORECAST:", dailyForecast);
+
+                forecastContainer.innerHTML = "";
+
+                dailyForecast.forEach((item, index) => {
+
+                    const forecastCard = document.createElement('div');
+
+                    forecastCard.classList.add('forecast-card');
+
+                    const icon = `https://openweathermap.org/img/wn/${item.icon}@2x.png`;
+
+                    forecastCard.innerHTML = `
+                        <h3>${index === 0 ? "Today" : item.day}</h3>
+
+                        <img
+                            class="forecast-icon"
+                            src="${icon}"
+                            alt="${item.description}"
+                        >
+
+                        <div class="forecast-temperature">${item.temperature}°C</div>
+
+                        <p>${item.description}</p>
+
+                        <p>
+                            ↓ ${item.low}°C
+                            ↑ ${item.high}°C
+                        </p>
+                    `;
+
+                    forecastContainer.appendChild(forecastCard);
+                });
+
+            })
+                
+            .catch(error => {
+                console.error("Forecast Error:", error);
+            });
+
+    },    
+
+    
+    function(error){
         console.error(error);
         locationName.textContent = "Unable to retrieve your location.";
     }
+
 );
+
 
 
 form.addEventListener('submit', function(event) {
