@@ -65,12 +65,104 @@ navigator.geolocation.getCurrentPosition(
 
                 const forecast = data.list;
 
+                const timezoneOffset = data.city.timezone;
+
+                const today = new Date(Date.now() + timezoneOffset * 1000);
+
+                const todayDate = today.toISOString().split('T')[0];
+
+                const todayForecast = forecast.filter(item => {
+
+                    const forecastDate = new Date((item.dt + timezoneOffset)* 1000);
+
+                    const forecastDateString = forecastDate
+                        .toISOString()
+                        .split('T')[0];
+
+                    return forecastDate.toLocaleDateString() === today.toLocaleDateString();
+                });
+
+                console.log("TODAY'S FORECAST:", todayForecast);
+
+                const todayLabels = todayForecast.map(item => {
+                    const date = new Date(item.dt * 1000);
+
+                    return date.toLocaleTimeString([], {
+                        hour: 'numeric',
+                        minute: '2-digit'
+                    });
+                });
+
+                const todayTemps = todayForecast.map(item => item.main.temp);
+
+                console.log("CHART LABELS:", todayLabels);
+                console.log("CHART TEMPERATURES:", todayTemps);
+
+                const chartCanvas = document.querySelector('#today-chart');
+
+                new Chart(chartCanvas, {
+                    type: 'line',
+
+                    data: {
+                        labels: todayLabels,
+
+                        datasets: [{
+                            label: 'Temperature',
+                            data: todayTemps,
+
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: false,
+
+                            pointRadius: 6,
+                            pointHoverRadius: 6
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                 callbacks: {
+                                    label: function(context) {
+                                        return `${context.parsed.y}°C`;
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: value => `${value}°C`
+                                },
+
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+
                 const dailyForecastData = {};
 
                 forecast.forEach(item => {
 
-                    const date = new Date(item.dt * 1000);
-                    const day = date.toLocaleDateString();
+                    const date = new Date((item.dt + timezoneOffset) * 1000);
+                    const day = date.toISOString().split('T')[0];
 
                     const temperature = Math.round(item.main.temp);
 
@@ -114,9 +206,11 @@ navigator.geolocation.getCurrentPosition(
 
                 console.log("DAILY FORECAST:", dailyForecast);
 
+                const fiveDayForecast = dailyForecast.slice(0, 5);
+
                 forecastContainer.innerHTML = "";
 
-                dailyForecast.forEach((item, index) => {
+                fiveDayForecast.forEach((item, index) => {
 
                     const forecastCard = document.createElement('div');
 
