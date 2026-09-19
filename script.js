@@ -8,6 +8,10 @@ const locationWeather = document.querySelector('#location-weather');
 
 const forecastContainer = document.querySelector('#forecast-container');
 
+const weatherBackground = document.querySelector('#weather-background');
+
+const weatherAnimation = document.querySelector('#weather-animation');
+
 const apiKey = "0e4f7597d2ba96adcd49d87b5816a1bd";
 
 navigator.geolocation.getCurrentPosition(
@@ -35,6 +39,39 @@ navigator.geolocation.getCurrentPosition(
                 console.log("LOCATION WEHATHER:", data);
 
                 locationName.textContent = data.name;
+
+                const weatherType = data.weather[0].main.toLowerCase();
+
+                weatherBackground.className = weatherType;
+
+                console.log("CURRENT WEATHER TYPE:", weatherType);
+
+                if(weatherType === "rain") {
+                    weatherAnimation.setAttribute(
+                        'src',
+                        'https://lottie.host/fabf4c73-f236-4357-a1b1-4d00e4ad4654/yYj1c7myZZ.lottie'
+                    );
+                }else if (weatherType === "sunny") {
+                    weatherAnimation.setAttribute(
+                        'src',
+                        'https://lottie.host/b32ce4bb-7c16-42c3-ac58-e7c8483ff92f/XPbIbx9yeU.lottie'
+                    );
+                }else if (weatherType === "clouds") {
+                    weatherAnimation.setAttribute(
+                        'src',
+                        'https://lottie.host/e6f82a57-4e6e-44d2-a2b0-d46e28f2a9e9/yTSVLfZLpR.lottie'
+                    );
+                }else if (weatherType === "snow") {
+                    weatherAnimation.setAttribute(
+                        'src',
+                        'https://lottie.host/d6a8daf8-2b56-4c67-b84d-06bca6dae866/9eTcrKbYod.lottie'
+                    );
+                }else if (weatherType === "windy") {
+                    weatherAnimation.setAttribute(
+                        'src',
+                        'https://lottie.host/19368ff2-a5ad-495a-981f-4ef0859f5c51/oD8q4XVtLP.lottie'
+                    );
+                }
 
                 locationWeather.innerHTML = `
                     <h3>${Math.round(data.main.temp)}°C</h3>

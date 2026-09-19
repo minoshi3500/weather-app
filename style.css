@@ -5,15 +5,18 @@
 body{
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #05324c;
+    background: rgb(136, 150, 224);
     color: #222;
+    position: relative;
 }
 
 .container {
     width: 90%;
     max-width: 1100px;
     margin: 0 auto;
-    color: white;
+    color: black;
+    position: relative;
+    z-index: 2;
 }
 
 /* SEARCH SECTION */
@@ -88,6 +91,8 @@ form button:hover {
 
 .weather-section {
     padding: 50px 0;
+    position: relative;
+    z-index: 1;
 }
 
 .cities {
@@ -194,6 +199,32 @@ form button:hover {
     height: 320px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
 }
+
+/*weather background */
+
+#weather-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#weather-animation {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    right: 5%;
+    bottom: 5%;
+}
+
+.top-banner,
+.weather-section {
+    position: relative;
+    z-index: 1;
+}
+
+
 
 @media (max-width: 700px) {
     #forecast-container {
